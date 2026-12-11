@@ -1,0 +1,32 @@
+name: Build NGADAos ISO
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+      options: --privileged
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          pacman -Syu --noconfirm archiso git
+
+      - name: Build NGADAos ISO
+        run: |
+          ./archiso/mkarchiso -v -w /tmp/archiso-tmp -o ./out ./configs/releng
+
+      - name: Publish ISO to Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0-${{ github.run_number }}
+          name: NGADAos Build #${{ github.run_number }}
+          files: ./out/*.iso
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
